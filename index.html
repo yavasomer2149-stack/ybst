@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YBST – Üniversite Bilgi Sistemi</title>
+<style>
+  :root { --bg:#0b0d11; --side:#10131a; --card:#14181f; --line:#222934; --text:#e4e8ee; --muted:#8a94a4; --blue:#3b82f6; --blue-d:#1d4ed8; --blue-soft:#13233f; --ok:#5fcf8a; --bad:#ef7b7b; --warn:#e0b25a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,sans-serif; font-size:14px; }
+  .hidden { display:none !important; }
+  .logo { font-weight:700; font-size:22px; letter-spacing:2px; } .logo span { color:var(--blue); }
+  .muted { color:var(--muted); } .small { font-size:12px; } .right { text-align:right; }
+  input, select, textarea { width:100%; padding:10px 12px; background:var(--bg); border:1px solid var(--line); border-radius:6px; color:var(--text); font-size:14px; font-family:inherit; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--blue); }
+  select { background:var(--card); } textarea { resize:vertical; min-height:70px; }
+  button { background:var(--blue-d); color:#fff; border:0; border-radius:6px; padding:9px 16px; font-size:14px; cursor:pointer; transition:background .2s; font-family:inherit; }
+  button:hover { background:var(--blue); } button:disabled { opacity:.5; cursor:default; }
+  button.ghost { background:transparent; border:1px solid var(--line); color:var(--muted); } button.ghost:hover { color:var(--text); border-color:var(--blue); }
+  button.sm { padding:5px 12px; font-size:12.5px; }
+
+  /* giriş */
+  #loginView { min-height:100vh; display:grid; grid-template-columns:1.1fr 1fr; }
+  .hero { background:linear-gradient(160deg,#0f1a30 0%,#0b0d11 70%); padding:56px; display:flex; flex-direction:column; justify-content:space-between; border-right:1px solid var(--line); }
+  .hero h1 { font-size:34px; margin:0 0 12px; line-height:1.25; font-weight:600; }
+  .hero p { color:var(--muted); max-width:480px; line-height:1.6; }
+  .feat { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:28px; max-width:480px; }
+  .feat div { border:1px solid var(--line); border-radius:6px; padding:10px 12px; background:rgba(20,24,31,.6); font-size:13px; }
+  .formWrap { display:flex; align-items:center; justify-content:center; padding:32px; }
+  .loginCard { width:100%; max-width:380px; } .loginCard h2 { margin:0 0 4px; font-size:22px; }
+  label { display:block; margin:14px 0 6px; font-size:13px; color:var(--muted); }
+  .robot { display:flex; align-items:center; gap:12px; margin-top:20px; padding:12px; background:var(--card); border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+  .robot .chk { width:22px; height:22px; border:2px solid var(--muted); border-radius:4px; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:15px; }
+  .robot.ok { cursor:default; border-color:var(--blue-d); } .robot.ok .chk { background:var(--blue-d); border-color:var(--blue-d); }
+  .robot input { width:70px; padding:6px 8px; margin-left:auto; }
+  .full { width:100%; margin-top:20px; padding:11px; font-size:15px; }
+  .err { color:var(--bad); font-size:14px; margin-top:12px; min-height:18px; }
+
+  /* uygulama */
+  #appView { display:grid; grid-template-columns:250px 1fr; grid-template-rows:56px 1fr; min-height:100vh; }
+  .top { grid-column:1/3; background:var(--side); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 20px; position:sticky; top:0; z-index:8; }
+  .top .l, .top .r { display:flex; align-items:center; gap:12px; }
+  .burger { display:none; padding:6px 10px; }
+  .search { position:relative; width:300px; } .search input { padding:8px 12px; background:var(--bg); }
+  #sres { position:absolute; top:40px; left:0; right:0; background:var(--card); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  #sres a { display:block; padding:9px 12px; cursor:pointer; } #sres a:hover, #sres a.on { background:var(--blue-soft); }
+  .chip { border:1px solid var(--line); border-radius:20px; padding:4px 12px; font-size:12.5px; color:var(--muted); white-space:nowrap; cursor:pointer; }
+  .bell { position:relative; cursor:pointer; font-size:17px; padding:2px 6px; }
+  .bell i { position:absolute; top:-4px; right:-4px; background:var(--blue-d); color:#fff; font-style:normal; font-size:10px; border-radius:10px; padding:1px 5px; }
+  .avatar { width:32px; height:32px; border-radius:50%; background:var(--blue-soft); border:1px solid var(--blue-d); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--blue); font-weight:600; }
+  nav { background:var(--side); border-right:1px solid var(--line); padding:8px 0 24px; position:sticky; top:56px; height:calc(100vh - 56px); overflow:auto; }
+  nav .grp { font-size:11px; letter-spacing:1px; color:var(--muted); padding:16px 20px 6px; text-transform:uppercase; }
+  nav a { display:flex; justify-content:space-between; align-items:center; padding:9px 20px; color:var(--text); border-left:3px solid transparent; cursor:pointer; opacity:.8; }
+  nav a:hover { background:#161b24; opacity:1; } nav a.on { background:var(--blue-soft); border-left-color:var(--blue); opacity:1; }
+  nav a em { font-style:normal; background:var(--blue-d); color:#fff; border-radius:10px; font-size:11px; padding:1px 7px; }
+  main { padding:24px 28px 56px; max-width:1150px; width:100%; }
+  h1.pt { font-size:22px; margin:0 0 4px; } .pd { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:16px; }
+  .card h3 { margin:0 0 12px; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .grid { display:grid; gap:14px; margin-bottom:16px; } .g4 { grid-template-columns:repeat(4,1fr); } .g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:repeat(3,1fr); } .g23 { grid-template-columns:2fr 1fr; }
+  .grid > .card { margin-bottom:0; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .stat b { display:block; font-size:26px; color:var(--blue); margin-top:4px; font-weight:600; }
+  table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); font-size:13.5px; }
+  th { color:var(--muted); font-weight:500; font-size:11.5px; text-transform:uppercase; letter-spacing:.5px; } tr:last-child td { border-bottom:0; }
+  .tw { overflow-x:auto; }
+  .pass { color:var(--ok); } .fail { color:var(--bad); } .wait { color:var(--warn); }
+  .pill { display:inline-block; padding:2px 9px; border-radius:20px; background:var(--blue-soft); color:#7fb0ff; font-size:12px; border:1px solid #1d3a6b; }
+  .pill.n { background:#181d26; color:var(--muted); border-color:var(--line); } .pill.g { background:#12261b; color:var(--ok); border-color:#1f4a31; } .pill.w { background:#2a2312; color:var(--warn); border-color:#4d3f1b; } .pill.r { background:#2a1515; color:var(--bad); border-color:#512424; }
+  .bar { height:7px; background:var(--bg); border-radius:4px; overflow:hidden; min-width:70px; } .bar i { display:block; height:100%; background:var(--blue); transition:width .6s; } .bar i.warn { background:var(--warn); } .bar i.bad { background:var(--bad); } .bar i.gr { background:#2c3748; }
+  .item { padding:12px 0; border-bottom:1px solid var(--line); } .item:last-child { border-bottom:0; padding-bottom:0; } .item:first-child { padding-top:0; } .item .t { font-weight:600; margin-bottom:3px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .chips button { background:transparent; border:1px solid var(--line); color:var(--muted); padding:6px 14px; } .chips button.on { background:var(--blue-d); border-color:var(--blue-d); color:#fff; }
+  .week { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; } .day h4 { margin:0 0 8px; font-size:13px; color:var(--muted); font-weight:500; } .day.today h4 { color:var(--blue); }
+  .blk { background:var(--blue-soft); border:1px solid #1d3a6b; border-radius:6px; padding:10px; margin-bottom:8px; font-size:12.5px; } .blk b { display:block; font-size:13px; margin-bottom:2px; }
+  .cl { display:flex; flex-direction:column; } .cl .d { flex:1; }
+  .tl { border-left:2px solid var(--line); padding-left:16px; margin-left:6px; } .tl .e { position:relative; padding-bottom:16px; } .tl .e::before { content:""; position:absolute; left:-23px; top:5px; width:10px; height:10px; border-radius:50%; background:var(--blue-d); }
+  details { border-top:1px solid var(--line); padding:10px 0; } details:first-child { border-top:0; } summary { cursor:pointer; font-weight:600; }
+  .people { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .meal { border:1px solid var(--line); border-radius:8px; padding:14px; background:var(--bg); } .meal b { color:var(--blue); }
+  .today-r td { background:var(--blue-soft); }
+  .hist { display:flex; align-items:flex-end; gap:6px; height:70px; margin-top:8px; } .hist div { flex:1; text-align:center; font-size:11px; color:var(--muted); } .hist i { display:block; background:#2c3748; border-radius:3px 3px 0 0; margin-bottom:3px; } .hist .me i { background:var(--blue); }
+  .cmp { margin-bottom:12px; } .cmp .bar { margin-top:4px; }
+  .mail { display:grid; grid-template-columns:320px 1fr; gap:14px; } .mlist .m { padding:12px; border-bottom:1px solid var(--line); cursor:pointer; } .mlist .m:hover, .mlist .m.on { background:var(--blue-soft); } .mlist .m.u .s { font-weight:700; }
+  .map { width:100%; background:#0d1118; border:1px solid var(--line); border-radius:8px; } .map rect.b { fill:#16243d; stroke:#2a4a82; cursor:pointer; transition:fill .2s; } .map rect.b:hover, .map rect.b.on { fill:#1d4ed8; } .map text { fill:#c9d3e3; font-size:12px; pointer-events:none; text-anchor:middle; }
+  .form { display:grid; gap:10px; } .ok { color:var(--ok); }
+  .big { font-size:30px; font-weight:600; color:var(--blue); }
+  .modes { display:flex; gap:8px; margin-bottom:22px; } .modes button { flex:1; background:transparent; border:1px solid var(--line); color:var(--muted); } .modes button.on { background:var(--blue-d); border-color:var(--blue-d); color:#fff; }
+  /* yönetici paneli */
+  #adminView { min-height:100vh; } .atop { background:var(--side); border-bottom:1px solid var(--line); height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; position:sticky; top:0; z-index:8; }
+  .abody { display:grid; grid-template-columns:290px 1fr; gap:18px; padding:22px 24px 56px; max-width:1300px; }
+  .abody > div { min-width:0; } #aName { font-size:13px; text-align:right; }
+  .acard { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:10px; cursor:pointer; } .acard:hover { border-color:var(--blue); } .acard.on { border-color:var(--blue); background:var(--blue-soft); }
+  .gin { width:74px; padding:6px 8px; text-align:center; } .gin.bad { border-color:var(--bad); }
+  tr.dirty td { background:#14203a; } tr.dirty td:first-child { box-shadow:inset 3px 0 0 var(--blue); }
+  .tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; } .tools input, .tools select { width:auto; min-width:180px; }
+  @media(max-width:900px){ .abody { grid-template-columns:1fr; padding:16px 12px 40px; } }
+  @media(max-width:900px){
+    #loginView { grid-template-columns:1fr; } .hero { display:none; }
+    #appView { grid-template-columns:1fr; }
+    nav { position:fixed; left:0; top:56px; width:250px; z-index:9; transform:translateX(-100%); transition:transform .2s; } nav.open { transform:none; } .burger { display:block; }
+    .g4,.g3,.g2,.g23 { grid-template-columns:1fr 1fr; } .week { grid-template-columns:1fr; } .mail { grid-template-columns:1fr; }
+    main { padding:18px 14px 40px; } .uname, .search, .wchip { display:none; }
+  }
+  @media(max-width:520px){ .g4,.g3,.g2,.g23 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div id="loginView">
+  <div class="hero">
+    <div class="logo">YB<span>ST</span></div>
+    <div>
+      <h1>YBST Üniversitesi<br>Öğrenci Bilgi Sistemi</h1>
+      <p>Notlarınızdan yemek menüsüne, kütüphane doluluğundan ring seferlerine kadar kampüs hayatınız tek yerde.</p>
+      <div class="feat"><div>Not, transkript, devamsızlık</div><div>Ders kaydı ve program</div><div>Yemekhane ve yemek kartı</div><div>Kütüphane canlı doluluk</div><div>Topluluklar ve etkinlikler</div><div>Kariyer ve staj ilanları</div></div>
+    </div>
+    <div class="muted small">© 2026 YBST Bilgi İşlem Daire Başkanlığı</div>
+  </div>
+  <div class="formWrap">
+    <form class="loginCard" id="loginForm">
+      <div class="modes"><button type="button" class="on" id="tabS">Öğrenci</button><button type="button" id="tabA">Yönetici</button></div>
+      <h2 id="loginTitle">Öğrenci Girişi</h2><div class="muted" id="loginSub">Öğrenci numaranız ve şifrenizle giriş yapın.</div>
+      <label for="no" id="lno">Öğrenci Numarası</label><input id="no" inputmode="numeric" autocomplete="off" required>
+      <label for="pin">Şifre</label><input id="pin" type="password" autocomplete="off" required>
+      <div class="robot" id="robot"><div class="chk" id="chk"></div><span id="robotTxt">Ben robot değilim</span><input id="ans" class="hidden" inputmode="numeric" autocomplete="off"></div>
+      <button class="full" type="submit">Giriş Yap</button><div class="err" id="err"></div>
+    </form>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <header class="top">
+    <div class="l"><button class="ghost burger" id="burger">☰</button><div class="logo">YB<span>ST</span></div>
+      <div class="search"><input id="q" placeholder="Sayfa ara…  (Ctrl+K)" autocomplete="off"><div id="sres" class="hidden"></div></div></div>
+    <div class="r">
+      <span class="chip wchip" id="wchip" title="Yemek kartı bakiyesi"></span>
+      <div class="bell" id="bell" title="Mesajlar">🔔<i id="bn" class="hidden"></i></div>
+      <div class="right uname"><div id="uName"></div><div class="muted small" id="uNo"></div></div><div class="avatar" id="uAv"></div><button class="ghost sm" id="logout">Çıkış</button>
+    </div>
+  </header>
+  <nav id="nav"></nav>
+  <main id="page"></main>
+</div>
+
+<div id="adminView" class="hidden">
+  <header class="atop"><div class="row" style="gap:14px"><div class="logo">YB<span>ST</span></div><span class="pill">Yönetici Paneli</span></div>
+    <div class="row" style="gap:12px"><span id="aName" class="muted"></span><button class="ghost sm" id="aOut">Çıkış</button></div></header>
+  <div class="abody"><div><h3 style="margin:0 0 12px;font-size:15px">Derslerim</h3><div id="aCourses"></div></div><div id="aMain"></div></div>
+</div>
+
+<script>
+  // ===== Supabase ayarları =====
+  const SUPABASE_URL = "https://lwsxfuczwmhyoxkrutnw.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_6TCAafmPjQJzKE3hjh59zg_-8et26-r";
+  // =============================
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  async function api(fn, args) {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method:"POST", headers:{ apikey:SUPABASE_KEY, "Content-Type":"application/json" }, body:JSON.stringify(args) });
+      const j = await r.json(); return r.ok ? { data:j } : { error:j.message || r.status };
+    } catch (e) { return { error:e.message }; }
+  }
+  const act = async (kind, id, text = "") => { const r = await api("ybst_action", { ...cred, p_kind:kind, p_id:id || 0, p_text:text }); return r.error ? { error:r.error } : (r.data || { error:"İşlem başarısız" }); };
+
+  const CURRENT = "2026-2027 Güz", NEXT = "2026-2027 Bahar";
+  const DAYS = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+  let D = null, X = null, cred = null, page = "home", timer = null;
+
+  // ---- yardımcılar ----
+  const pad = n => String(n).padStart(2, "0");
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const todayIso = () => iso(new Date());
+  const score = g => g.final == null ? g.midterm : g.midterm * 0.4 + g.final * 0.6;
+  const letter = avg => { const a = Math.round(avg); return a >= 90 ? ["AA",4] : a >= 85 ? ["BA",3.5] : a >= 80 ? ["BB",3] : a >= 75 ? ["CB",2.5] : a >= 70 ? ["CC",2] : a >= 60 ? ["DC",1.5] : a >= 50 ? ["DD",1] : ["FF",0]; };
+  const done = g => g.final != null;
+  const limitOf = g => Math.floor(g.credit * 14 * 0.3);
+  const fdate = d => new Date(d + "T00:00:00").toLocaleDateString("tr-TR", { day:"numeric", month:"long", year:"numeric" });
+  const sdate = d => new Date(d + "T00:00:00").toLocaleDateString("tr-TR", { day:"numeric", month:"short" });
+  const daysTo = d => Math.round((new Date(d + "T00:00:00") - new Date(todayIso() + "T00:00:00")) / 864e5);
+  const money = n => (n < 0 ? "−" : n > 0 ? "+" : "") + "₺" + Math.abs(n).toLocaleString("tr-TR", { minimumFractionDigits:2, maximumFractionDigits:2 });
+  const terms = () => [...new Set(D.grades.map(g => g.term))].sort().reverse();
+  const cur = () => D.grades.filter(g => g.term === CURRENT);
+  const ano = list => { const c = list.filter(done), ak = c.reduce((s, g) => s + g.akts, 0); return ak ? c.reduce((s, g) => s + g.akts * letter(score(g))[1], 0) / ak : null; };
+  const fmt = n => n == null ? "—" : n.toFixed(2);
+  const bin = s => s < 50 ? 0 : s < 60 ? 1 : s < 70 ? 2 : s < 80 ? 3 : s < 90 ? 4 : 5;
+  const head = (t, d) => `<h1 class="pt">${t}</h1><p class="pd">${d || ""}</p>`;
+  const toast = m => { const t = document.createElement("div"); t.textContent = m; t.style.cssText = "position:fixed;bottom:24px;right:24px;background:#14181f;border:1px solid #1d4ed8;padding:12px 18px;border-radius:8px;z-index:50"; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
+  const nextWeekday = list => { const t = todayIso(); return list.find(m => m.day >= t) ? list.find(m => m.day >= t).day : list[0]?.day; };
+
+  // ---- canlı doluluk (demo: gün içi eğriye göre simüle edilir) ----
+  function occ(h) {
+    const now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
+    const [o, c] = h.hours.startsWith("7/24") ? [0, 24] : h.hours.split("–").map(x => parseFloat(x.replace(":", ".")));
+    const open = h.hours.startsWith("7/24") || (hr >= o && hr < c);
+    const curve = 0.12 + 0.88 * Math.exp(-(((hr - 15) / 4.5) ** 2));
+    const jitter = Math.sin(Date.now() / 90000 + h.id * 2) * 4;
+    const pct = open ? Math.max(3, Math.min(99, Math.round(h.peak * curve + jitter))) : 0;
+    return { pct, people:Math.round(h.capacity * pct / 100), open };
+  }
+  const occCls = p => p >= 85 ? "bad" : p >= 60 ? "warn" : "";
+  const occRows = () => X.halls.map(h => { const o = occ(h); return `<div class="cmp"><div class="row"><span>${esc(h.name)} <span class="muted small">· ${esc(h.floor)}</span></span><span>${o.open ? `<b>%${o.pct}</b> <span class="muted small">${o.people}/${h.capacity}</span>` : `<span class="pill n">Kapalı</span>`}</span></div><div class="bar"><i class="${occCls(o.pct)}" style="width:${o.pct}%"></i></div></div>`; }).join("");
+
+  // ---- giriş ----
+  let verified = false, a = 0, b = 0;
+  $("robot").onclick = () => { if (verified || !$("ans").classList.contains("hidden")) return; a = 2 + Math.floor(Math.random() * 8); b = 2 + Math.floor(Math.random() * 8); $("robotTxt").textContent = `${a} + ${b} = ?`; $("ans").classList.remove("hidden"); $("ans").focus(); };
+  $("ans").addEventListener("click", e => e.stopPropagation());
+  $("ans").addEventListener("input", () => { if (Number($("ans").value) === a + b) { verified = true; $("ans").classList.add("hidden"); $("chk").textContent = "✓"; $("robot").classList.add("ok"); $("robotTxt").textContent = "Doğrulandı"; } });
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault(); $("err").textContent = "";
+    if (!verified) { $("err").textContent = "Lütfen robot olmadığınızı doğrulayın."; return; }
+    if (mode === "admin") {
+      const ac = { p_user:$("no").value.replace(/[\s,.\-]/g, ""), p_pw:$("pin").value };
+      const ra = await api("ybst_admin_login", ac);
+      if (ra.error) { $("err").textContent = "Bağlantı hatası: " + ra.error; return; }
+      if (!ra.data) { $("err").textContent = "Kullanıcı adı veya şifre hatalı."; return; }
+      acred = ac; AD = ra.data; startAdmin(); return;
+    }
+    const c = { p_no:$("no").value.trim(), p_pin:$("pin").value.trim() };
+    const r1 = await api("ybst_login", c);
+    if (r1.error) { $("err").textContent = "Bağlantı hatası: " + r1.error; return; }
+    if (!r1.data) { $("err").textContent = "Öğrenci numarası veya şifre hatalı."; return; }
+    const r2 = await api("ybst_extra", c);
+    if (r2.error || !r2.data) { $("err").textContent = "Kampüs verileri yüklenemedi: " + (r2.error || ""); return; }
+    cred = c; D = r1.data; X = r2.data; start();
+  });
+  $("logout").onclick = () => { clearInterval(timer); D = X = cred = null; $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden"); $("pin").value = ""; };
+  $("burger").onclick = () => $("nav").classList.toggle("open");
+  $("bell").onclick = () => go("messages");
+
+  // ---- menü ----
+  const MENU = [
+    ["Genel", [["home","Ana Sayfa"],["announce","Duyurular"],["messages","Mesajlar"],["map","Kampüs Haritası"]]],
+    ["Akademik", [["courses","Derslerim"],["grades","Not Listesi"],["transcript","Transkript"],["sim","Final Simülatörü"],["absence","Devamsızlık"],["schedule","Ders Programı"],["exams","Sınav Takvimi"],["register","Ders Kaydı"],["calendar","Akademik Takvim"]]],
+    ["Kampüs Yaşamı", [["food","Yemekhane"],["library","Kütüphane"],["wallet","Yemek Kartı"],["shuttle","Ring Servisleri"],["events","Etkinlikler"],["clubs","Öğrenci Toplulukları"],["careers","Kariyer ve Staj"],["services","Kampüs Hizmetleri"]]],
+    ["Hesap", [["docs","Belge Talepleri"],["profile","Profilim"]]]
+  ];
+  const ALL = MENU.flatMap(([, i]) => i);
+  const unread = () => X.messages.filter(m => !m.read).length;
+  function chrome() {
+    const u = unread();
+    $("bn").textContent = u; $("bn").classList.toggle("hidden", !u);
+    $("wchip").textContent = "💳 ₺" + Number(X.wallet.balance).toLocaleString("tr-TR", { minimumFractionDigits:2 });
+    $("nav").innerHTML = MENU.map(([g, items]) => `<div class="grp">${g}</div>` + items.map(([k, n]) => `<a class="${k === page ? "on" : ""}" data-p="${k}">${n}${k === "messages" && u ? `<em>${u}</em>` : ""}</a>`).join("")).join("");
+    $("nav").querySelectorAll("a").forEach(el => el.onclick = () => go(el.dataset.p));
+  }
+  function start() {
+    $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
+    const s = D.student; $("uName").textContent = s.full_name; $("uNo").textContent = s.student_no; $("uAv").textContent = s.full_name.split(" ").pop();
+    clearInterval(timer); timer = setInterval(live, 15000); go("home");
+  }
+  function go(p) {
+    page = p; $("nav").classList.remove("open"); chrome();
+    $("page").innerHTML = PAGES[p](); window.scrollTo(0, 0); if (AFTER[p]) AFTER[p]();
+  }
+  function live() { const o = $("occ"); if (o) o.innerHTML = occRows(); const s = $("shuttleNext"); if (s) s.innerHTML = nextTrips(); }
+
+  // ---- arama (Ctrl+K) ----
+  document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && D) { e.preventDefault(); $("q").focus(); } });
+  $("q").addEventListener("input", () => {
+    const v = $("q").value.trim().toLowerCase(); const r = v ? ALL.filter(([, n]) => n.toLowerCase().includes(v)) : [];
+    $("sres").classList.toggle("hidden", !r.length); $("sres").innerHTML = r.map(([k, n]) => `<a data-p="${k}">${n}</a>`).join("");
+    $("sres").querySelectorAll("a").forEach(el => el.onmousedown = () => { go(el.dataset.p); $("q").value = ""; $("sres").classList.add("hidden"); });
+  });
+  $("q").addEventListener("keydown", e => { if (e.key === "Enter") { const f = $("sres").querySelector("a"); if (f) { go(f.dataset.p); $("q").value = ""; $("sres").classList.add("hidden"); } } });
+  $("q").addEventListener("blur", () => setTimeout(() => $("sres").classList.add("hidden"), 150));
+
+  // ---- statik kampüs verisi ----
+  const times = (s, e, step) => { const r = []; for (let m = s * 60; m <= e * 60; m += step) r.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`); return r; };
+  const LINES = [
+    { name:"Hat 1 · Kampüs ↔ Şehir Merkezi", stops:"Kampüs Girişi → Çarşı → Otogar → Şehir Merkezi", t:times(7, 22, 20) },
+    { name:"Hat 2 · Kampüs ↔ Tren Garı", stops:"Kampüs Girişi → Sağlık Merkezi → Tren Garı", t:times(7.5, 21.5, 30) },
+    { name:"Hat 3 · Yurtlar ↔ Kampüs", stops:"Öğrenci Yurtları → Spor Merkezi → Kampüs Girişi", t:times(7, 23, 15) }
+  ];
+  const nowHM = () => { const n = new Date(); return `${pad(n.getHours())}:${pad(n.getMinutes())}`; };
+  const nextTrips = () => LINES.map(l => { const n = l.t.filter(t => t >= nowHM()).slice(0, 3); return `<div class="item"><div class="t">${l.name}</div><div class="muted small">${l.stops}</div><div style="margin-top:6px">${n.length ? n.map((t, i) => `<span class="pill ${i ? "n" : ""}">${t}</span>`).join(" ") : `<span class="muted">Bugünkü seferler tamamlandı. İlk sefer ${l.t[0]}</span>`}</div></div>`; }).join("");
+  const CAMPUS_EVENTS = [
+    { date:"2026-12-10", title:"Topluluk Tanıtım Günü", place:"Merkez Kampüs", cat:"Topluluk" },
+    { date:"2026-12-15", title:"Kariyer Günü: Sektör Buluşması", place:"Kültür Merkezi", cat:"Kariyer" },
+    { date:"2026-12-17", title:"Açık Ders: Yapay Zekâ ve Toplum", place:"Konferans Salonu", cat:"Seminer" },
+    { date:"2026-12-21", title:"Kış Konseri: Üniversite Orkestrası", place:"Kültür Merkezi", cat:"Konser" },
+    { date:"2026-12-30", title:"Yılbaşı Spor Turnuvası", place:"Spor Merkezi", cat:"Spor" },
+    { date:"2027-01-08", title:"Final Haftası Kahve Molası", place:"Kütüphane Bahçesi", cat:"Sosyal" }
+  ];
+  const BUILDINGS = [
+    ["Rektörlük",40,40,130,70,"Rektörlük ve idari birimler. Hafta içi 08:30 – 17:30."],
+    ["Mühendislik",200,40,140,70,"Bilgisayar Mühendisliği ve laboratuvarlar."],
+    ["İİBF",370,40,120,70,"İşletme ve iktisat bölümleri. Konferans Salonu burada."],
+    ["Fen-Edebiyat",520,40,150,70,"Psikoloji, Fizik, Kimya, Biyoloji. Lab-2 bu binada."],
+    ["Kütüphane",40,150,150,80,"7/24 salon girişte. Ana okuma salonu zemin katta."],
+    ["Yemekhane",220,150,140,80,"Öğle 11:30–14:00, akşam 17:00–19:30."],
+    ["Öğrenci Merkezi",390,150,150,80,"Topluluk odaları, öğrenci işleri ve kafeterya."],
+    ["Kültür Merkezi",570,150,110,80,"Sahne, sergi salonu, müzik salonu."],
+    ["Spor Merkezi",40,270,150,80,"Salon, fitness ve yüzme havuzu."],
+    ["Sağlık Merkezi",220,270,140,80,"Hafta içi 08:00–17:00. Acil: 112."],
+    ["Yurtlar",390,270,150,80,"Kız ve erkek öğrenci yurtları. Ring Hat 3."],
+    ["Kampüs Girişi",570,270,110,80,"Ring durağı, güvenlik ve bilgi noktası."]
+  ];
+
+  // ---- sayfalar ----
+  const termSelect = id => `<select id="${id}" style="width:auto;margin-bottom:16px">${terms().map(t => `<option>${t}</option>`).join("")}</select>`;
+  const PAGES = {
+    home() {
+      const s = D.student, all = D.grades, c = cur(), t = todayIso();
+      const passed = all.filter(g => done(g) && letter(score(g))[1] > 0).reduce((x, g) => x + g.akts, 0);
+      const next = D.exams.filter(e => e.date >= t).slice(0, 3);
+      const todays = D.schedule.filter(x => x.day === new Date().getDay());
+      const menuDay = nextWeekday(X.menu), meals = X.menu.filter(m => m.day === menuDay);
+      const due = X.loans.filter(l => daysTo(l.due) <= 7);
+      const maxScore = Math.max(...c.map(g => Math.max(g.midterm, g.class_avg)), 100);
+      return head(`Hoş geldiniz, ${esc(s.full_name)}`, `${esc(s.faculty)} · ${esc(s.department)} · ${s.class_year}. Sınıf · ${CURRENT}`) + `
+      <div class="grid g4">
+        <div class="stat"><span class="muted">Genel Not Ortalaması</span><b>${fmt(ano(all))}</b></div>
+        <div class="stat"><span class="muted">Tamamlanan AKTS</span><b>${passed}</b></div>
+        <div class="stat"><span class="muted">Yemek Kartı</span><b>₺${Number(X.wallet.balance).toLocaleString("tr-TR", { maximumFractionDigits:0 })}</b></div>
+        <div class="stat"><span class="muted">Okunmamış Mesaj</span><b>${unread()}</b></div>
+      </div>
+      ${due.length ? `<div class="card" style="border-color:#4d3f1b"><span class="wait">⚠ İade yaklaşıyor:</span> ${due.map(l => `${esc(l.title)} (${daysTo(l.due) < 0 ? "süresi geçti" : daysTo(l.due) + " gün kaldı"})`).join(" · ")}</div>` : ""}
+      <div class="grid g2">
+        <div class="card"><h3>Bugünün Dersleri <span class="pill n">${DAYS[new Date().getDay()]}</span></h3>${todays.length ? todays.map(x => `<div class="item"><div class="t">${esc(x.code)} · ${esc(x.name)}</div><div class="muted">${x.start} – ${x.end} · ${esc(x.room)}</div></div>`).join("") : `<div class="muted">Bugün için planlanmış ders yok.</div>`}</div>
+        <div class="card"><h3>Yaklaşan Sınavlar <a class="small" style="color:var(--blue);cursor:pointer" data-go="exams">Tümü</a></h3>${next.map(e => `<div class="item"><div class="t">${esc(e.name)} <span class="pill">${esc(e.kind)}</span></div><div class="muted">${fdate(e.date)} · ${e.time} · ${esc(e.room)} · <b>${daysTo(e.date)} gün</b></div></div>`).join("") || `<div class="muted">Yaklaşan sınav yok.</div>`}</div>
+      </div>
+      <div class="grid g2">
+        <div class="card"><h3>Yemekhane · ${fdate(menuDay)} <a class="small" style="color:var(--blue);cursor:pointer" data-go="food">Aylık menü</a></h3>${meals.map(m => `<div class="item"><div class="t">${esc(m.meal)} <span class="muted small">· ${m.kcal} kcal</span></div><div class="muted">${esc(m.items)}</div></div>`).join("")}</div>
+        <div class="card"><h3>Kütüphane Doluluğu <span class="pill g">Canlı</span></h3><div id="occ">${occRows()}</div></div>
+      </div>
+      <div class="grid g2">
+        <div class="card"><h3>Vize Notum ve Sınıf Ortalaması</h3>${c.map(g => `<div class="cmp"><div class="row"><span>${esc(g.name)}</span><span class="small muted">Ben <b style="color:var(--text)">${g.midterm}</b> · Sınıf ${g.class_avg}</span></div><div class="bar"><i style="width:${g.midterm / maxScore * 100}%"></i></div><div class="bar" style="margin-top:3px"><i class="gr" style="width:${g.class_avg / maxScore * 100}%"></i></div></div>`).join("")}<div class="muted small">Mavi: sizin vize notunuz · Gri: sınıf ortalaması</div></div>
+        <div class="card"><h3>Son Duyurular <a class="small" style="color:var(--blue);cursor:pointer" data-go="announce">Tümü</a></h3>${D.announcements.slice(0, 4).map(n => `<div class="item"><div class="t">${esc(n.title)}</div><div class="muted small"><span class="pill">${esc(n.category)}</span> ${fdate(n.posted)}</div></div>`).join("")}</div>
+      </div>
+      <div class="card"><h3>Ring Servisi · Sıradaki Seferler</h3><div id="shuttleNext">${nextTrips()}</div></div>`;
+    },
+    announce() { const cats = ["Tümü", ...new Set(D.announcements.map(n => n.category))]; return head("Duyurular", "Üniversite ve birim duyuruları") + `<div class="chips" id="chips">${cats.map((c, i) => `<button class="${i ? "" : "on"}" data-c="${c}">${c}</button>`).join("")}</div><div class="card" id="alist"></div>`; },
+    messages() { return head("Mesajlar", "Danışman, öğrenci işleri ve birim mesajları") + `<div class="card mail" style="padding:0"><div class="mlist" id="mlist"></div><div id="mread" style="padding:20px"></div></div>`; },
+    map() { return head("Kampüs Haritası", "Bir binaya dokunarak bilgisine ulaşın") + `<svg class="map" viewBox="0 0 720 390">${BUILDINGS.map(([n, x, y, w, h], i) => `<rect class="b" data-i="${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text x="${x + w / 2}" y="${y + h / 2 + 4}">${n}</text>`).join("")}<path d="M10 125 H710 M10 245 H710 M205 10 V380" stroke="#1a2230" stroke-width="10" fill="none" opacity=".5"/></svg><div class="card" id="binfo" style="margin-top:14px"><span class="muted">Bir bina seçin.</span></div>`; },
+    courses() {
+      return head("Derslerim", `${CURRENT} dönemi kayıtlı dersleriniz`) + `<div class="card">` + cur().map(g => { const mates = D.classmates.filter(m => m.course_id === g.course_id);
+        return `<details><summary>${esc(g.code)} · ${esc(g.name)} <span class="muted small">— ${g.credit} kredi / ${g.akts} AKTS</span></summary>
+          <div class="muted" style="margin-top:8px">Öğretim elemanı: ${esc(g.instructor)} · Tür: ${esc(g.type)} · Sınıf mevcudu: ${g.class_size}</div>
+          <div class="muted small" style="margin-top:10px">Derse kayıtlı diğer öğrenciler (${mates.length})</div><div class="people">${mates.map(m => `<span class="pill n" title="${esc(m.department)}">${esc(m.name)}</span>`).join("")}</div></details>`; }).join("") + `</div>`;
+    },
+    grades() { return head("Not Listesi", "Dönem bazında vize, final, harf notu ve sınıf içindeki konumunuz") + termSelect("termSel") + `<div class="card tw" id="gtab"></div><div class="grid g3" id="ghist"></div>`; },
+    transcript() {
+      return head("Transkript", `Genel Not Ortalaması: <b style="color:var(--blue)">${fmt(ano(D.grades))}</b> · Tamamlanan AKTS: ${D.grades.filter(g => done(g) && letter(score(g))[1] > 0).reduce((x, g) => x + g.akts, 0)}`) + terms().map(t => { const l = D.grades.filter(g => g.term === t);
+        return `<div class="card tw"><h3>${t} <span class="muted small">Dönem Ortalaması: ${fmt(ano(l))}</span></h3><table><thead><tr><th>Kod</th><th>Ders</th><th>AKTS</th><th>Not</th><th>Puan</th></tr></thead><tbody>` +
+          l.map(g => { const L = done(g) ? letter(score(g)) : null; return `<tr><td>${esc(g.code)}</td><td>${esc(g.name)}</td><td>${g.akts}</td><td>${L ? `<b class="${L[1] ? "pass" : "fail"}">${L[0]}</b>` : `<span class="wait">Devam ediyor</span>`}</td><td>${L ? L[1].toFixed(2) : "—"}</td></tr>`; }).join("") + `</tbody></table></div>`; }).join("");
+    },
+    sim() {
+      return head("Final Notu Simülatörü", "Beklediğiniz final notlarını girin; harf notunuzu ve ortalamanızı önceden görün.") + `<div class="card tw"><table><thead><tr><th>Ders</th><th>Vize</th><th style="width:110px">Tahmini Final</th><th>Ortalama</th><th>Harf</th><th>DD için</th><th>CC için</th></tr></thead><tbody>` +
+        cur().map((g, i) => `<tr><td>${esc(g.name)}</td><td>${g.midterm}</td><td><input type="number" min="0" max="100" value="70" data-i="${i}" class="fin"></td><td id="sa${i}"></td><td id="sl${i}"></td><td>${Math.max(0, Math.ceil((50 - g.midterm * 0.4) / 0.6))}</td><td>${Math.max(0, Math.ceil((70 - g.midterm * 0.4) / 0.6))}</td></tr>`).join("") + `</tbody></table></div>
+        <div class="grid g3"><div class="stat"><span class="muted">Tahmini Dönem Ortalaması</span><b id="sAno">—</b></div><div class="stat"><span class="muted">Tahmini Genel Ortalama</span><b id="sGano">—</b></div><div class="stat"><span class="muted">Mevcut Genel Ortalama</span><b>${fmt(ano(D.grades))}</b></div></div>
+        <div class="muted small">"DD için / CC için": ilgili harf notuna ulaşmak üzere finalden alınması gereken en düşük not (vize %40, final %60).</div>`;
+    },
+    absence() {
+      return head("Devamsızlık", "Devam zorunluluğu %70'tir; limit, dönem ders saatinin %30'udur.") + `<div class="card tw"><table><thead><tr><th>Ders</th><th>Devamsız Saat</th><th>Limit</th><th style="width:26%">Doluluk</th><th>Durum</th></tr></thead><tbody>` +
+        cur().map(g => { const lim = limitOf(g), pct = Math.min(100, g.absent_hours / lim * 100), over = g.absent_hours > lim; return `<tr><td>${esc(g.code)} · ${esc(g.name)}</td><td>${g.absent_hours}</td><td>${lim}</td><td><div class="bar"><i class="${pct >= 75 ? "warn" : ""}" style="width:${pct}%"></i></div></td><td class="${over ? "fail" : pct >= 75 ? "wait" : "pass"}">${over ? "Limit aşıldı" : pct >= 75 ? "Sınırda" : "Uygun"}</td></tr>`; }).join("") + `</tbody></table></div>`;
+    },
+    schedule() {
+      const today = new Date().getDay();
+      return head("Haftalık Ders Programı", CURRENT) + `<div class="week">` + [1,2,3,4,5].map(d => `<div class="day ${d === today ? "today" : ""}"><h4>${DAYS[d]}</h4>` + (D.schedule.filter(x => x.day === d).map(x => `<div class="blk"><b>${esc(x.code)}</b>${esc(x.name)}<div class="muted">${x.start} – ${x.end} · ${esc(x.room)}</div></div>`).join("") || `<div class="muted small">Ders yok</div>`) + `</div>`).join("") + `</div>`;
+    },
+    exams() {
+      return head("Sınav Takvimi", "Final sınav programınız") + `<div class="card tw"><table><thead><tr><th>Ders</th><th>Tür</th><th>Tarih</th><th>Saat</th><th>Salon</th><th>Kalan</th></tr></thead><tbody>` +
+        D.exams.map(e => { const k = daysTo(e.date); return `<tr><td>${esc(e.code)} · ${esc(e.name)}</td><td><span class="pill">${esc(e.kind)}</span></td><td>${fdate(e.date)}</td><td>${e.time}</td><td>${esc(e.room)}</td><td>${k > 0 ? k + " gün" : k === 0 ? "Bugün" : "Tamamlandı"}</td></tr>`; }).join("") + `</tbody></table></div>`;
+    },
+    register() { return head("Ders Kaydı", `${NEXT} dönemi ders seçimi · Dönem başına en fazla 36 AKTS`) + `<div class="grid g3"><div class="stat"><span class="muted">Seçilen Ders</span><b id="rN">0</b></div><div class="stat"><span class="muted">Seçilen AKTS</span><b id="rA">0</b></div><div class="stat"><span class="muted">Durum</span><b style="font-size:16px" id="rS">—</b></div></div><div class="card tw" id="rtab"></div>`; },
+    calendar() {
+      const ev = [["21 Eylül 2026","Güz dönemi derslerinin başlangıcı"],["2-13 Kasım 2026","Ara sınav haftaları"],["10 Aralık 2026","Öğrenci toplulukları tanıtım günü"],["15-19 Aralık 2026","Danışman görüşmeleri"],["4 Ocak 2027","Güz dönemi derslerinin sonu"],["11-19 Ocak 2027","Final sınavları"],["25-29 Ocak 2027","Bütünleme sınavları"],["1-5 Şubat 2027","Bahar dönemi ders kayıtları"],["8 Şubat 2027","Bahar dönemi derslerinin başlangıcı"]];
+      return head("Akademik Takvim", "2026-2027 akademik yılı") + `<div class="card"><div class="tl">${ev.map(([d, t]) => `<div class="e"><b>${d}</b><div class="muted">${t}</div></div>`).join("")}</div></div>`;
+    },
+    food() {
+      const t = todayIso(); const days = [...new Set(X.menu.map(m => m.day))]; const sel = nextWeekday(X.menu);
+      return head("Yemekhane", "Aralık 2026 menüsü · Merkez Yemekhane · Öğle 11:30–14:00 · Akşam 17:00–19:30") + `<div class="grid g2" id="ftoday"></div>
+        <div class="card tw"><h3>Aylık Menü <span class="pill n">Vejetaryen alternatif her gün mevcuttur</span></h3><table><thead><tr><th>Tarih</th><th>Öğle</th><th>Akşam</th></tr></thead><tbody>` +
+        days.map(d => { const o = X.menu.find(m => m.day === d && m.meal === "Öğle"), a = X.menu.find(m => m.day === d && m.meal === "Akşam"); return `<tr class="${d === sel ? "today-r" : ""}"><td style="white-space:nowrap">${new Date(d + "T00:00:00").toLocaleDateString("tr-TR", { day:"numeric", month:"short", weekday:"short" })}${d === t ? ` <span class="pill">Bugün</span>` : ""}</td><td>${esc(o?.items)}<div class="muted small">${o?.kcal} kcal</div></td><td>${esc(a?.items)}<div class="muted small">${a?.kcal} kcal</div></td></tr>`; }).join("") + `</tbody></table></div>`;
+    },
+    library() {
+      return head("Kütüphane", "Canlı doluluk, masa rezervasyonu ve ödünç aldığınız kitaplar") + `<div class="grid g23"><div class="card"><h3>Canlı Doluluk <span class="pill g">Canlı · demo verisi</span></h3><div id="occ">${occRows()}</div><div class="muted small">Doluluk, sensör verisini taklit eden demo bir hesaplamadır ve her 15 saniyede güncellenir.</div></div>
+        <div class="card"><h3>Rezervasyon Yap</h3><div class="form"><select id="rH">${X.halls.map(h => `<option value="${h.id}">${esc(h.name)}</option>`).join("")}</select><select id="rD">${[0,1,2,3,4,5,6].map(i => { const d = new Date(); d.setDate(d.getDate() + i); return `<option value="${iso(d)}">${d.toLocaleDateString("tr-TR", { day:"numeric", month:"long", weekday:"short" })}</option>`; }).join("")}</select><select id="rT">${["08:00-10:00","10:00-12:00","13:00-15:00","15:00-17:00","17:00-19:00","19:00-21:00"].map(s => `<option>${s}</option>`).join("")}</select><button id="rGo">Rezerve Et</button></div></div></div>
+        <div class="grid g2"><div class="card"><h3>Rezervasyonlarım</h3><div id="rList"></div></div><div class="card"><h3>Ödünç Kitaplarım</h3><div id="lList"></div></div></div>`;
+    },
+    wallet() {
+      const w = X.wallet; return head("Yemek Kartı", "Bakiyeniz ve son hareketleriniz") + `<div class="grid g3"><div class="stat"><span class="muted">Güncel Bakiye</span><b>₺${Number(w.balance).toLocaleString("tr-TR", { minimumFractionDigits:2 })}</b></div><div class="stat"><span class="muted">Öğün Ücreti</span><b>₺30,00</b></div><div class="stat"><span class="muted">Kalan Yaklaşık Öğün</span><b>${Math.floor(w.balance / 30)}</b></div></div>
+        <div class="card tw"><h3>Son Hareketler</h3><table><thead><tr><th>Tarih</th><th>Açıklama</th><th class="right">Tutar</th></tr></thead><tbody>${w.tx.map(t => `<tr><td>${fdate(t.date)}</td><td>${esc(t.descr)}</td><td class="right ${t.amount < 0 ? "" : "pass"}">${money(Number(t.amount))}</td></tr>`).join("")}</tbody></table></div><div class="muted small">Bakiye yükleme: Öğrenci Merkezi kioskları ve bankamatikler üzerinden yapılır.</div>`;
+    },
+    shuttle() { return head("Ring Servisleri", "Kampüs ile şehir arasındaki seferler") + `<div class="card"><h3>Sıradaki Seferler</h3><div id="shuttleNext">${nextTrips()}</div></div>` + LINES.map(l => `<div class="card"><h3>${l.name}</h3><div class="muted small" style="margin-bottom:8px">${l.stops}</div><div class="people">${l.t.map(t => `<span class="pill ${t < nowHM() ? "n" : ""}">${t}</span>`).join("")}</div></div>`).join(""); },
+    events() {
+      const all = [...CAMPUS_EVENTS, ...D.clubs.flatMap(k => k.events.map(e => ({ date:e.date, title:e.title, place:e.place, cat:"Topluluk", by:k.name })))].sort((a, b) => a.date.localeCompare(b.date));
+      window._ev = all; const cats = ["Tümü", ...new Set(all.map(e => e.cat))];
+      return head("Etkinlikler", "Kampüsteki tüm etkinlikler") + `<div class="chips" id="chips">${cats.map((c, i) => `<button class="${i ? "" : "on"}" data-c="${c}">${c}</button>`).join("")}</div><div class="card" id="elist"></div>`;
+    },
+    clubs() { const cats = ["Tümü", ...new Set(D.clubs.map(k => k.category))]; return head("Öğrenci Toplulukları", "Topluluklara katılın, etkinlikleri takip edin") + `<div class="chips" id="chips">${cats.map((c, i) => `<button class="${i ? "" : "on"}" data-c="${c}">${c}</button>`).join("")}</div><div class="grid g3" id="clist"></div>`; },
+    careers() { const cats = ["Tümü", ...new Set(X.jobs.map(j => j.kind))]; return head("Kariyer ve Staj", "Staj, yarı zamanlı ve mezun programı ilanları") + `<div class="chips" id="chips">${cats.map((c, i) => `<button class="${i ? "" : "on"}" data-c="${c}">${c}</button>`).join("")}</div><div class="grid g2" id="jlist"></div>`; },
+    services() {
+      return head("Kampüs Hizmetleri", "Çalışma saatleri ve önemli iletişim bilgileri") + `<div class="grid g2">
+        <div class="card"><h3>Sağlık Merkezi</h3><div class="muted">Hafta içi 08:00–17:00 · Hekim, hemşirelik ve psikolojik danışma<br>Dahili: 1120 · Acil durumlarda 112</div></div>
+        <div class="card"><h3>Spor Merkezi</h3><div class="muted">Fitness 07:00–22:00 · Yüzme havuzu 10:00–20:00 · Spor salonu 09:00–21:00<br>Öğrenci kartı ile ücretsiz giriş.</div></div>
+        <div class="card"><h3>Kafeteryalar</h3><div class="muted">Öğrenci Merkezi Kafeterya 08:00–20:00 · Fakülte Kantinleri 08:30–17:30 · Kütüphane Kafe 09:00–23:00</div></div>
+        <div class="card"><h3>Bilgi İşlem</h3><div class="muted">Kablosuz ağ: YBST-Öğrenci · E-posta: ${esc(D.student.email)}<br>Destek: bilgiislem@ybst.edu.tr · Dahili: 1150</div></div>
+        <div class="card"><h3>Öğrenci İşleri</h3><div class="muted">Hafta içi 09:00–16:30 · Öğrenci Merkezi zemin kat<br>Belge taleplerini Belge Talepleri sayfasından yapabilirsiniz.</div></div>
+        <div class="card"><h3>Acil Numaralar</h3><div class="muted">Kampüs güvenlik: 1100 · Ambulans: 112 · Yangın: 110 · Polis: 155</div></div>
+        <div class="card"><h3>Engelsiz Üniversite Birimi</h3><div class="muted">Erişilebilirlik ve eğitim desteği için başvuru: engelsiz@ybst.edu.tr</div></div>
+        <div class="card"><h3>Kariyer Merkezi</h3><div class="muted">CV incelemesi ve mülakat provası için randevu: kariyer@ybst.edu.tr</div></div></div>`;
+    },
+    docs() {
+      return head("Belge Talepleri", "Resmî belgelerinizi çevrimiçi talep edin") + `<div class="grid g23"><div class="card tw"><h3>Taleplerim</h3><div id="dList"></div></div><div class="card"><h3>Yeni Talep</h3><div class="form"><select id="dT">${["Öğrenci Belgesi","Transkript (Türkçe)","Transkript (İngilizce)","Not Durum Belgesi","Disiplin Durum Belgesi","Ders İçerik Belgesi"].map(t => `<option>${t}</option>`).join("")}</select><textarea id="dN" placeholder="Açıklama (isteğe bağlı)"></textarea><button id="dGo">Talep Oluştur</button></div></div></div>`;
+    },
+    profile() {
+      const s = D.student, rows = [["Ad Soyad", s.full_name],["Öğrenci Numarası", s.student_no],["E-posta", s.email],["Fakülte", s.faculty],["Bölüm", s.department],["Sınıf", s.class_year + ". Sınıf"],["Kayıt Yılı", s.enroll_year],["Danışman", s.advisor]];
+      return head("Profilim") + `<div class="card"><table><tbody>${rows.map(([k, v]) => `<tr><td class="muted" style="width:200px">${k}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+  };
+
+  const chips = draw => document.querySelectorAll("#chips button").forEach(b => b.onclick = () => { document.querySelectorAll("#chips button").forEach(x => x.classList.toggle("on", x === b)); draw(b.dataset.c); });
+  const activeChip = () => document.querySelector("#chips .on")?.dataset.c || "Tümü";
+
+  const AFTER = {
+    home() { document.querySelectorAll("[data-go]").forEach(el => el.onclick = () => go(el.dataset.go)); },
+    announce() {
+      const draw = c => { $("alist").innerHTML = D.announcements.filter(n => c === "Tümü" || n.category === c).map(n => `<div class="item"><div class="t">${esc(n.title)}</div><div style="margin:4px 0">${esc(n.body)}</div><div class="muted small"><span class="pill">${esc(n.category)}</span> ${fdate(n.posted)}</div></div>`).join(""); };
+      chips(draw); draw("Tümü");
+    },
+    messages() {
+      let selId = null;
+      const draw = () => {
+        $("mlist").innerHTML = X.messages.map(m => `<div class="m ${m.read ? "" : "u"} ${m.id === selId ? "on" : ""}" data-id="${m.id}"><div class="s">${esc(m.subject)}</div><div class="muted small">${esc(m.sender)} · ${sdate(m.sent)}</div></div>`).join("");
+        const m = X.messages.find(x => x.id === selId);
+        $("mread").innerHTML = m ? `<h3 style="margin:0 0 6px">${esc(m.subject)}</h3><div class="muted small" style="margin-bottom:14px">${esc(m.sender)} · ${fdate(m.sent)}</div><div style="line-height:1.6">${esc(m.body)}</div>` : `<span class="muted">Okumak için bir mesaj seçin.</span>`;
+        $("mlist").querySelectorAll(".m").forEach(el => el.onclick = async () => { selId = +el.dataset.id; const m = X.messages.find(x => x.id === selId); if (!m.read) { m.read = true; act("read", m.id); chrome(); } draw(); });
+      };
+      draw();
+    },
+    map() { document.querySelectorAll(".map rect.b").forEach(r => r.onclick = () => { document.querySelectorAll(".map rect.b").forEach(x => x.classList.toggle("on", x === r)); const [n, , , , , info] = BUILDINGS[+r.dataset.i]; $("binfo").innerHTML = `<h3 style="margin:0 0 6px">${n}</h3><div class="muted">${info}</div>`; }); },
+    grades() {
+      const draw = t => {
+        const l = D.grades.filter(g => g.term === t);
+        $("gtab").innerHTML = `<table><thead><tr><th>Kod</th><th>Ders</th><th>Öğretim Elemanı</th><th>AKTS</th><th>Vize</th><th>Final</th><th>Ort.</th><th>Harf</th><th>Sınıf Ort.</th><th>Sıra</th><th>Durum</th></tr></thead><tbody>` +
+          l.map(g => { const f = done(g), L = f ? letter(score(g)) : null; return `<tr><td>${esc(g.code)}</td><td>${esc(g.name)}</td><td class="muted">${esc(g.instructor)}</td><td>${g.akts}</td><td>${g.midterm}</td><td>${f ? g.final : "—"}</td><td>${f ? Math.round(score(g)) : "—"}</td><td>${L ? `<b>${L[0]}</b>` : "—"}</td><td>${g.class_avg}</td><td>${g.rank}/${g.class_size}</td><td class="${f ? (L[1] ? "pass" : "fail") : "wait"}">${f ? (L[1] ? "Geçti" : "Kaldı") : "Final bekleniyor"}</td></tr>`; }).join("") + `</tbody></table><div class="muted small" style="margin-top:12px">Başarı notu = vize %40 + final %60. Final girilmemiş derslerde sınıf ortalaması ve sıra vize notuna göre hesaplanır.</div>`;
+        $("ghist").innerHTML = l.map(g => { const d = X.dist.find(x => x.course_id === g.course_id); if (!d) return ""; const mx = Math.max(...d.bins, 1), me = bin(score(g)); return `<div class="card"><b>${esc(g.name)}</b><div class="muted small">Sınıf not dağılımı</div><div class="hist">${d.bins.map((n, i) => `<div class="${i === me ? "me" : ""}"><i style="height:${n / mx * 52 + 2}px"></i>${["<50","50","60","70","80","90+"][i]}</div>`).join("")}</div></div>`; }).join("");
+      };
+      $("termSel").onchange = e => draw(e.target.value); draw($("termSel").value);
+    },
+    sim() {
+      const c = cur(), prior = D.grades.filter(done);
+      const calc = () => {
+        const sim = c.map((g, i) => ({ ...g, final:Math.min(100, Math.max(0, +document.querySelector(`.fin[data-i="${i}"]`).value || 0)) }));
+        sim.forEach((g, i) => { const s = score(g), L = letter(s); $(`sa${i}`).textContent = Math.round(s); $(`sl${i}`).innerHTML = `<b class="${L[1] ? "pass" : "fail"}">${L[0]}</b>`; });
+        $("sAno").textContent = fmt(ano(sim)); $("sGano").textContent = fmt(ano([...prior, ...sim]));
+      };
+      document.querySelectorAll(".fin").forEach(i => i.oninput = calc); calc();
+    },
+    register() {
+      const draw = () => {
+        const sel = X.offered.filter(o => o.selected), akts = sel.reduce((s, o) => s + o.akts, 0);
+        $("rN").textContent = sel.length; $("rA").textContent = akts; $("rS").innerHTML = sel.length ? `<span class="pill w">Danışman onayı bekliyor</span>` : "Seçim yapılmadı";
+        $("rtab").innerHTML = `<table><thead><tr><th>Kod</th><th>Ders</th><th>Öğretim Elemanı</th><th>Tür</th><th>AKTS</th><th>Kontenjan</th><th></th></tr></thead><tbody>` + X.offered.map(o => { const full = o.enrolled >= o.quota && !o.selected;
+          return `<tr><td>${esc(o.code)}</td><td>${esc(o.name)}</td><td class="muted">${esc(o.instructor)}</td><td><span class="pill ${o.type === "Seçmeli" ? "n" : ""}">${esc(o.type)}</span></td><td>${o.akts}</td><td>${o.enrolled}/${o.quota}${full ? ` <span class="pill r">Dolu</span>` : ""}</td><td><button class="sm ${o.selected ? "ghost" : ""}" data-id="${o.id}" ${full ? "disabled" : ""}>${o.selected ? "Bırak" : "Seç"}</button></td></tr>`; }).join("") + `</tbody></table>`;
+        $("rtab").querySelectorAll("button").forEach(btn => btn.onclick = async () => {
+          const o = X.offered.find(x => x.id === +btn.dataset.id);
+          if (!o.selected && akts + o.akts > 36) return toast("Dönem AKTS sınırı (36) aşılıyor");
+          btn.disabled = true; const r = await act("reg", o.id); if (r.error) { toast(r.error); return draw(); }
+          o.selected = r.on; o.enrolled += r.on ? 1 : -1; draw();
+        });
+      };
+      draw();
+    },
+    food() {
+      const sel = nextWeekday(X.menu); $("ftoday").innerHTML = ["Öğle","Akşam"].map(m => { const r = X.menu.find(x => x.day === sel && x.meal === m); return `<div class="card meal"><b>${m} · ${fdate(sel)}</b><div style="margin:10px 0;line-height:1.7">${r ? esc(r.items).replace(/ · /g, "<br>") : "—"}</div><span class="pill n">${r?.kcal} kcal</span></div>`; }).join("");
+    },
+    library() {
+      const draw = () => {
+        $("rList").innerHTML = X.resv.length ? X.resv.map(r => `<div class="item row"><div><div class="t">${esc(r.hall)} · ${esc(r.seat)}</div><div class="muted small">${fdate(r.date)} · ${esc(r.slot)}</div></div><button class="ghost sm" data-r="${r.id}">İptal</button></div>`).join("") : `<div class="muted">Aktif rezervasyonunuz yok.</div>`;
+        $("lList").innerHTML = X.loans.map(l => { const k = daysTo(l.due); return `<div class="item row"><div><div class="t">${esc(l.title)}</div><div class="muted small">İade: ${fdate(l.due)} · <span class="${k < 0 ? "fail" : k <= 5 ? "wait" : ""}">${k < 0 ? Math.abs(k) + " gün gecikti" : k + " gün kaldı"}</span></div></div><button class="ghost sm" data-l="${l.id}" ${l.renewed ? "disabled" : ""}>${l.renewed ? "Uzatıldı" : "Süre Uzat"}</button></div>`; }).join("") || `<div class="muted">Ödünç kitabınız yok.</div>`;
+        $("rList").querySelectorAll("[data-r]").forEach(b => b.onclick = async () => { await act("resv_del", +b.dataset.r); X.resv = X.resv.filter(r => r.id !== +b.dataset.r); draw(); toast("Rezervasyon iptal edildi"); });
+        $("lList").querySelectorAll("[data-l]").forEach(b => b.onclick = async () => { const r = await act("renew", +b.dataset.l); if (r.error) return toast(r.error); const l = X.loans.find(x => x.id === +b.dataset.l); l.due = r.due; l.renewed = true; draw(); toast("Süre 14 gün uzatıldı"); });
+      };
+      $("rGo").onclick = async () => {
+        const hall = +$("rH").value, h = X.halls.find(x => x.id === hall), seat = (h.name.includes("Grup") ? "Oda " : "Masa ") + (1 + Math.floor(Math.random() * 40));
+        const r = await act("resv", hall, `${$("rD").value}|${$("rT").value}|${seat}`); if (r.error) return toast(r.error);
+        X.resv.push({ id:r.id, hall_id:hall, hall:h.name, date:$("rD").value, slot:$("rT").value, seat }); X.resv.sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot)); draw(); toast("Rezervasyon oluşturuldu: " + seat);
+      };
+      draw();
+    },
+    events() {
+      const t = todayIso();
+      const draw = c => { $("elist").innerHTML = window._ev.filter(e => c === "Tümü" || e.cat === c).map(e => `<div class="item row" style="${e.date < t ? "opacity:.5" : ""}"><div><div class="t">${esc(e.title)}</div><div class="muted small">${fdate(e.date)} · ${esc(e.place)}${e.by ? " · " + esc(e.by) : ""}</div></div><span class="pill">${esc(e.cat)}</span></div>`).join(""); };
+      chips(draw); draw("Tümü");
+    },
+    clubs() {
+      const draw = c => {
+        $("clist").innerHTML = D.clubs.filter(k => c === "Tümü" || k.category === c).map(k => `<div class="card cl"><div class="d"><div class="row"><b>${esc(k.name)}</b><span class="pill">${esc(k.category)}</span></div>
+          <p class="muted" style="margin:8px 0">${esc(k.description)}</p><div class="small muted">Toplantı: ${esc(k.meeting_day)} · ${esc(k.location)}<br>Başkan: ${esc(k.president)} · ${k.members} üye</div>
+          ${k.events.map(ev => `<div class="small" style="margin-top:8px">📅 <b>${esc(ev.title)}</b><br><span class="muted">${fdate(ev.date)} · ${esc(ev.place)}</span></div>`).join("")}</div>
+          <button class="${k.joined ? "ghost" : ""}" style="margin-top:14px" data-k="${k.id}">${k.joined ? "Üyelikten Ayrıl" : "Topluluğa Katıl"}</button></div>`).join("");
+        $("clist").querySelectorAll("button").forEach(btn => btn.onclick = async () => { btn.disabled = true; const { data, error } = await api("ybst_toggle_club", { ...cred, p_club:+btn.dataset.k }); if (error || data == null) { btn.disabled = false; return; } const k = D.clubs.find(x => x.id === +btn.dataset.k); k.joined = data; k.members += data ? 1 : -1; draw(activeChip()); });
+      };
+      chips(draw); draw("Tümü");
+    },
+    careers() {
+      const draw = c => {
+        $("jlist").innerHTML = X.jobs.filter(j => c === "Tümü" || j.kind === c).map(j => { const k = daysTo(j.deadline); return `<div class="card cl"><div class="d"><div class="row"><b>${esc(j.title)}</b><span class="pill">${esc(j.kind)}</span></div><div class="muted" style="margin:4px 0">${esc(j.company)} · ${esc(j.city)}</div><p style="margin:8px 0">${esc(j.description)}</p><div class="small muted">Son başvuru: ${fdate(j.deadline)} · ${k >= 0 ? k + " gün kaldı" : "süresi doldu"}</div></div>
+          <button class="${j.applied ? "ghost" : ""}" style="margin-top:12px" data-j="${j.id}" ${k < 0 ? "disabled" : ""}>${j.applied ? "Başvuruyu Geri Çek" : "Başvur"}</button></div>`; }).join("");
+        $("jlist").querySelectorAll("button").forEach(btn => btn.onclick = async () => { btn.disabled = true; const r = await act("job", +btn.dataset.j); if (r.error) { toast(r.error); return draw(activeChip()); } X.jobs.find(x => x.id === +btn.dataset.j).applied = r.on; toast(r.on ? "Başvurunuz alındı" : "Başvuru geri çekildi"); draw(activeChip()); });
+      };
+      chips(draw); draw("Tümü");
+    },
+    docs() {
+      const draw = () => { $("dList").innerHTML = `<table><thead><tr><th>Belge</th><th>Tarih</th><th>Not</th><th>Durum</th></tr></thead><tbody>${X.docs.map(d => `<tr><td>${esc(d.doc_type)}</td><td>${fdate(d.created)}</td><td class="muted">${esc(d.note || "—")}</td><td><span class="pill ${d.status === "Teslim edildi" ? "g" : "w"}">${esc(d.status)}</span></td></tr>`).join("")}</tbody></table>`; };
+      $("dGo").onclick = async () => { $("dGo").disabled = true; const r = await act("doc", 0, `${$("dT").value}|${$("dN").value.trim()}`); $("dGo").disabled = false; if (r.error) return toast(r.error); X.docs.unshift({ ...r }); $("dN").value = ""; draw(); toast("Talebiniz alındı"); };
+      draw();
+    }
+  };
+
+  // ================= YÖNETİCİ PANELİ =================
+  let mode = "student", AD = null, acred = null, roster = [], orig = [], acur = null;
+  function setMode(m) {
+    mode = m; $("tabS").classList.toggle("on", m === "student"); $("tabA").classList.toggle("on", m === "admin");
+    $("loginTitle").textContent = m === "admin" ? "Yönetici Girişi" : "Öğrenci Girişi";
+    $("loginSub").textContent = m === "admin" ? "Öğretim elemanı hesabınızla giriş yapın." : "Öğrenci numaranız ve şifrenizle giriş yapın.";
+    $("lno").textContent = m === "admin" ? "Kullanıcı Adı / E-posta" : "Öğrenci Numarası"; $("no").inputMode = m === "admin" ? "text" : "numeric";
+    $("no").value = ""; $("pin").value = ""; $("err").textContent = "";
+  }
+  $("tabS").onclick = () => setMode("student"); $("tabA").onclick = () => setMode("admin");
+  $("aOut").onclick = () => { AD = acred = null; acur = null; $("adminView").classList.add("hidden"); $("loginView").classList.remove("hidden"); setMode("admin"); };
+  function startAdmin() {
+    $("loginView").classList.add("hidden"); $("adminView").classList.remove("hidden"); $("aName").textContent = `${AD.title} ${AD.name}`;
+    acur = null; drawCourses(); const first = AD.courses.find(c => c.term === CURRENT) || AD.courses[0]; if (first) loadCourse(first.id); else $("aMain").innerHTML = `<div class="card muted">Size atanmış ders yok.</div>`;
+  }
+  function drawCourses() {
+    $("aCourses").innerHTML = AD.courses.map(c => `<div class="acard ${acur === c.id ? "on" : ""}" data-id="${c.id}"><b>${esc(c.code)} · ${esc(c.name)}</b><div class="muted small">${esc(c.term)} · ${c.students} öğrenci · ${c.akts} AKTS</div><div class="bar" style="margin-top:8px"><i style="width:${c.finals / c.students * 100}%"></i></div><div class="muted small" style="margin-top:4px">Final girilen: ${c.finals}/${c.students}</div></div>`).join("");
+    $("aCourses").querySelectorAll(".acard").forEach(el => el.onclick = () => { if (changed().length && !confirm("Kaydedilmemiş değişiklikler var. Yine de dersi değiştirmek istiyor musunuz?")) return; loadCourse(+el.dataset.id); });
+  }
+  const changed = () => roster.filter((r, i) => r.midterm !== orig[i].midterm || r.final !== orig[i].final || r.absent_hours !== orig[i].absent_hours);
+  async function loadCourse(id) {
+    acur = id; drawCourses(); $("aMain").innerHTML = `<div class="muted">Yükleniyor…</div>`;
+    const r = await api("ybst_admin_roster", { ...acred, p_course:id });
+    if (r.error || !r.data) { $("aMain").innerHTML = `<div class="card fail">Liste yüklenemedi: ${esc(r.error || "yetkisiz")}</div>`; return; }
+    roster = r.data.map(x => ({ ...x })); orig = r.data.map(x => ({ ...x })); drawRoster();
+  }
+  const parseNum = v => v === "" ? null : Number(v);
+  const validGrade = (v, req) => v === null ? !req : Number.isInteger(v) && v >= 0 && v <= 100;
+  function drawRoster() {
+    const c = AD.courses.find(x => x.id === acur);
+    $("aMain").innerHTML = `<h1 class="pt">${esc(c.code)} · ${esc(c.name)}</h1><p class="pd">${esc(c.term)} · Vize %40, final %60 · Boş bırakılan final, öğrenciye "Final bekleniyor" olarak görünür.</p>
+      <div class="grid g4"><div class="stat"><span class="muted">Öğrenci</span><b>${roster.length}</b></div><div class="stat"><span class="muted">Final Girilen</span><b id="stF">—</b></div><div class="stat"><span class="muted">Sınıf Ortalaması</span><b id="stA">—</b></div><div class="stat"><span class="muted">Geçen / Kalan</span><b id="stP">—</b></div></div>
+      <div class="card"><div class="tools"><input id="aq" placeholder="Öğrenci ara (ad veya numara)"><select id="af"><option value="all">Tümü</option><option value="nof">Finali girilmemiş</option><option value="dirty">Değişenler</option></select>
+        <span style="flex:1"></span><button class="ghost" id="aCsv">CSV İndir</button><button id="aSave" disabled>Kaydet</button></div>
+        <div class="muted small" id="aDist" style="margin-bottom:10px"></div>
+        <div class="tw"><table><thead><tr><th>No</th><th>Ad Soyad</th><th>Bölüm</th><th>Vize</th><th>Final</th><th>Devamsız (saat)</th><th>Ortalama</th><th>Harf</th><th>Durum</th></tr></thead><tbody id="aBody">` +
+      roster.map((r, i) => `<tr data-i="${i}"><td>${esc(r.student_no)}</td><td>${esc(r.name)}</td><td class="muted">${esc(r.department)}</td>
+        <td><input class="gin" type="number" min="0" max="100" data-k="midterm" data-i="${i}" value="${r.midterm}"></td>
+        <td><input class="gin" type="number" min="0" max="100" data-k="final" data-i="${i}" value="${r.final ?? ""}" placeholder="—"></td>
+        <td><input class="gin" type="number" min="0" data-k="absent_hours" data-i="${i}" value="${r.absent_hours}"></td>
+        <td id="ao${i}"></td><td id="al${i}"></td><td id="as${i}"></td></tr>`).join("") + `</tbody></table></div></div>`;
+    $("aBody").querySelectorAll("input").forEach(inp => {
+      inp.oninput = () => { const i = +inp.dataset.i, k = inp.dataset.k; roster[i][k] = parseNum(inp.value); inp.classList.toggle("bad", !(k === "absent_hours" ? Number.isInteger(roster[i][k]) && roster[i][k] >= 0 : validGrade(roster[i][k], k === "midterm"))); refresh(i); };
+      inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const nx = document.querySelector(`input[data-k="${inp.dataset.k}"][data-i="${+inp.dataset.i + 1}"]`); if (nx) { nx.focus(); nx.select(); } } };
+    });
+    $("aq").oninput = $("af").onchange = applyFilter; $("aSave").onclick = saveRoster; $("aCsv").onclick = exportCsv;
+    roster.forEach((_, i) => refresh(i)); stats();
+  }
+  function refresh(i) {
+    const r = roster[i], f = r.final !== null && !Number.isNaN(r.final), L = f && r.midterm !== null ? letter(r.midterm * 0.4 + r.final * 0.6) : null;
+    $(`ao${i}`).textContent = f && r.midterm !== null ? Math.round(r.midterm * 0.4 + r.final * 0.6) : "—";
+    $(`al${i}`).innerHTML = L ? `<b>${L[0]}</b>` : "—";
+    $(`as${i}`).innerHTML = L ? `<span class="${L[1] ? "pass" : "fail"}">${L[1] ? "Geçti" : "Kaldı"}</span>` : `<span class="wait">Final bekleniyor</span>`;
+    const o = orig[i]; document.querySelector(`#aBody tr[data-i="${i}"]`).classList.toggle("dirty", r.midterm !== o.midterm || r.final !== o.final || r.absent_hours !== o.absent_hours);
+    stats(); applyFilter(true);
+  }
+  function stats() {
+    const done_ = roster.filter(r => r.final !== null && r.midterm !== null && !Number.isNaN(r.final)), n = changed().length;
+    $("stF").textContent = `${done_.length}/${roster.length}`;
+    $("stA").textContent = done_.length ? (done_.reduce((s, r) => s + r.midterm * 0.4 + r.final * 0.6, 0) / done_.length).toFixed(1) : "—";
+    $("stP").textContent = done_.length ? `${done_.filter(r => letter(r.midterm * 0.4 + r.final * 0.6)[1] > 0).length} / ${done_.filter(r => letter(r.midterm * 0.4 + r.final * 0.6)[1] === 0).length}` : "—";
+    const dist = {}; done_.forEach(r => { const l = letter(r.midterm * 0.4 + r.final * 0.6)[0]; dist[l] = (dist[l] || 0) + 1; });
+    $("aDist").textContent = done_.length ? "Harf dağılımı: " + ["AA","BA","BB","CB","CC","DC","DD","FF"].filter(l => dist[l]).map(l => `${l}: ${dist[l]}`).join(" · ") : "Henüz final notu girilmedi.";
+    $("aSave").disabled = !n; $("aSave").textContent = n ? `Kaydet (${n} öğrenci)` : "Kaydet";
+  }
+  function applyFilter(soft) {
+    const q = $("aq").value.trim().toLowerCase(), f = $("af").value;
+    document.querySelectorAll("#aBody tr").forEach(tr => { const r = roster[+tr.dataset.i]; const ok = (!q || r.name.toLowerCase().includes(q) || r.student_no.includes(q)) && (f === "all" || (f === "nof" && r.final === null) || (f === "dirty" && tr.classList.contains("dirty"))); tr.style.display = ok ? "" : "none"; });
+  }
+  async function saveRoster() {
+    const rows = changed();
+    const bad = rows.find(r => !validGrade(r.midterm, true) || !validGrade(r.final, false) || !Number.isInteger(r.absent_hours) || r.absent_hours < 0);
+    if (bad) return toast(`Geçersiz değer: ${bad.name}. Notlar 0–100 arası tam sayı olmalı.`);
+    $("aSave").disabled = true;
+    const r = await api("ybst_admin_save", { ...acred, p_course:acur, p_rows:rows.map(x => ({ student_id:x.student_id, midterm:x.midterm, final:x.final, absent_hours:x.absent_hours })) });
+    if (r.error || !r.data) { toast("Kaydedilemedi: " + (r.error || "yetkisiz")); return stats(); }
+    orig = roster.map(x => ({ ...x })); const c = AD.courses.find(x => x.id === acur); c.finals = roster.filter(x => x.final !== null).length;
+    document.querySelectorAll("#aBody tr.dirty").forEach(tr => tr.classList.remove("dirty")); drawCourses(); stats(); toast(`${r.data.updated} öğrencinin notu kaydedildi`);
+  }
+  function exportCsv() {
+    const c = AD.courses.find(x => x.id === acur), lines = [["No","Ad Soyad","Bölüm","Vize","Final","Devamsız","Ortalama","Harf"]];
+    roster.forEach(r => { const f = r.final !== null; lines.push([r.student_no, r.name, r.department, r.midterm, f ? r.final : "", r.absent_hours, f ? Math.round(r.midterm * 0.4 + r.final * 0.6) : "", f ? letter(r.midterm * 0.4 + r.final * 0.6)[0] : ""]); });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lines.map(l => l.join(";")).join("\n")], { type:"text/csv" })); a.download = `${c.code}_notlar.csv`; a.click();
+  }
+</script>
+</body>
+</html>
